@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Support Node.js 22.18.0 and later: `engines.node` is now `^22.18.0 || >=24`, and CI also runs on Node.js 22.18.0. The API and runtime behaviour are unchanged. To roll back, pin `@kubohiroya/turbowarp-live-reload-controller@0.4.1`.
+
 ## 0.2.0
 
 - Add app-neutral preview protocol controller, operation queue, validation helpers, and negotiation primitives.

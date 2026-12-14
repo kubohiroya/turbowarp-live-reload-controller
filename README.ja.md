@@ -107,6 +107,25 @@ await preview.enqueue(async () => {
 });
 ```
 
+## controller の option と disconnect event
+
+上に示した capability と message type のほかに、`createPreviewProtocolController` は次を受け取ります。
+
+- `runtimeCapabilities`：required と optional のほかに runtime が提供する capability。handshake の応答には、要求された capability のうち、この 3 つの一覧の和集合に含まれるものが入ります。
+- `protocolVersion`：この controller が対応する version（既定は `{major: 1, minor: 0}`）。
+- `isDisposed()`：true を返すと、handshake は `DISCONNECTED` で失敗し、connection は報告されません。
+- `onDisconnect({reason, connection, state})`：`reason` は disconnect message のとき `'disconnect'`、新しい handshake が connection を引き継いだとき `'replaced'` です。どちらの場合も app が後片付けできます。
+
+## reload anchor
+
+`resolveReloadAnchor({requestedPreference, availability})` は、reload をどこから再開するかを決め、希望の anchor が使えなければ story に向けて退きます。`requestedPreference` は `'story'`・`'scene'`・`'action'` のいずれかです。`availability` は `{story, scene, action}` で、それぞれ `{available, reason}`（使えるとき `reason` は `null`、使えないときは短い文）を持ち、`action` はさらに `replaySafe` を持ちます。`story` は常に available でなければなりません。
+
+戻り値は `{requestedPreference, actualAnchor, fallbackReason}` です。
+
+- `story` は常に `story`。
+- `scene` は available なら `scene`、そうでなければ scene の理由つきで `story`。
+- `action` は available かつ `replaySafe` なら `action`。そうでなければ scene が available なら `scene`、それも無ければ `story`。`fallbackReason` に理由（`The current action is not replay-safe.` または使えない理由）が入ります。
+
 ## Source Lifecycle Adapter
 
 `createPreviewProtocolSession(options)` は、preview work を source `stage` / `defer` / `commit` / `disconnect` として扱う既存 consumer のための互換 adapter として残しています。この adapter は `createPreviewProtocolController` の上に実装されています。

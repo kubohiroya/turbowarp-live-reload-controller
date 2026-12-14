@@ -108,6 +108,25 @@ await preview.enqueue(async () => {
 });
 ```
 
+## Controller options and disconnect events
+
+Beyond the capabilities and message types shown above, `createPreviewProtocolController` takes:
+
+- `runtimeCapabilities`: capabilities the runtime offers beyond the required and optional ones. A handshake is answered with the requested capabilities that are in the union of the three lists.
+- `protocolVersion`: the version the controller supports (`{major: 1, minor: 0}` by default).
+- `isDisposed()`: when it returns true, a handshake fails with `DISCONNECTED` and no connection is reported.
+- `onDisconnect({reason, connection, state})`: `reason` is `'disconnect'` for a disconnect message and `'replaced'` when a new handshake took over the connection, so the app can clean up in either case.
+
+## Reload anchors
+
+`resolveReloadAnchor({requestedPreference, availability})` decides where a reload restarts, falling back toward the story when the preferred anchor cannot be used. `requestedPreference` is `'story'`, `'scene'` or `'action'`. `availability` is `{story, scene, action}`, each `{available, reason}` (`reason` is `null` when available and short text when not), and `action` also has `replaySafe`. `story` must always be available.
+
+It returns `{requestedPreference, actualAnchor, fallbackReason}`:
+
+- `story` is always `story`.
+- `scene` is `scene` when available, otherwise `story` with the scene's reason.
+- `action` is `action` when it is available and `replaySafe`; otherwise `scene` if the scene is available, else `story`. `fallbackReason` says why (`The current action is not replay-safe.` or the unavailable reasons).
+
 ## Source Lifecycle Adapter
 
 `createPreviewProtocolSession(options)` is retained as a compatibility adapter for consumers that already model preview work as source `stage`, `defer`, `commit`, and `disconnect` operations. It is implemented on top of `createPreviewProtocolController`.

@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-live-reload-controller",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "App-neutral live reload controller and preview protocol for TurboWarp apps.",
   "author": {
     "name": "Hiroya Kubo",
